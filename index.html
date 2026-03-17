@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYTA – Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --header-h: 56px;
+  --tab-w: 72px;
+  --c1-bg: #f4f0eb;
+  --c2-bg: #dff1f0;
+  --c3-bg: #ede3f5;
+  --tab1: #e8e2da;
+  --tab2: #c8e6e4;
+  --tab3: #d8cce8;
+  --tab-active: #ffffff;
+  --accent: #2a6b6b;
+  --text: #1a1a1a;
+  --sub: #666;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #faf9f7;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  position: fixed;
+  top: 0; left: 0;
+  width: calc(100% - var(--tab-w) * 3);
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+  background: rgba(250,249,247,0.92);
+  backdrop-filter: blur(8px);
+  z-index: 300;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 6px;
+  color: var(--accent);
+}
+
+/* ── RIGHT TAB MENU ── */
+.tab-menu {
+  position: fixed;
+  top: var(--header-h);
+  right: 0;
+  height: calc(100vh - var(--header-h));
+  display: flex;
+  flex-direction: row;
+  z-index: 400;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.scroll-wrapper ~ .tab-menu,
+body.at-cards .tab-menu {
+  visibility: visible;
+  opacity: 1;
+}
+
+.tab-item {
+  width: var(--tab-w);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.4s ease, width 0.4s ease, opacity 0.5s ease;
+  border-left: 1px solid rgba(0,0,0,0.07);
+  position: relative;
+  gap: 18px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tab-item:nth-child(1) { background: var(--tab3); }
+.tab-item:nth-child(2) { background: var(--tab2); }
+.tab-item:nth-child(3) { background: var(--tab1); }
+
+.tab-item.active {
+  background: var(--tab-active) !important;
+  width: 88px;
+  box-shadow: -4px 0 24px rgba(0,0,0,0.08);
+}
+
+.tab-item .tab-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.tab-item .tab-label-en {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  color: #444;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.tab-item .tab-label-ja {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 9px;
+  color: var(--sub);
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+/* SOLUTION label above tabs */
+.tab-menu::before {
+  content: 'SOLUTION';
+  position: absolute;
+  top: 22px;
+  left: -70px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #999;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ── SCROLL WRAPPER ── */
+.scroll-wrapper {
+  margin-top: var(--header-h);
+  height: 300vh;
+}
+
+/* ── CARDS ── */
+.card {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  display: flex;
+  overflow: hidden;
+  transform: translateY(100%);
+  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+  box-shadow: 0 -20px 80px rgba(0,0,0,0);
+  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.7s ease;
+}
+
+.card.visible {
+  transform: translateY(0);
+  box-shadow: 0 -20px 80px rgba(0,0,0,0.1);
+}
+
+.card1 { background: var(--c1-bg); z-index: 1; }
+.card2 { background: var(--c2-bg); z-index: 2; }
+.card3 { background: var(--c3-bg); z-index: 3; }
+
+/* IMAGE HALF */
+.card-img {
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s cubic-bezier(0.33, 0.66, 0.66, 1), filter 0.9s ease;
+}
+
+.card.visible .card-img img {
+  transform: scale(1.0);
+  filter: brightness(1);
+}
+
+.card:not(.visible) .card-img img {
+  transform: scale(1.08);
+  filter: brightness(0.85);
+}
+
+/* TEXT HALF */
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px 52px 60px 64px;
+  padding-right: calc(52px + var(--tab-w) * 3 + 20px);
+}
+
+.card-index {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-index::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.5;
+}
+
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 4vw, 58px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--text);
+  margin-bottom: 16px;
+  letter-spacing: -0.5px;
+  background: linear-gradient(120deg, #2a6b6b 0%, #4a8f8f 50%, #2a6b6b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  50% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+.card-title-ja {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--sub);
+  letter-spacing: 2px;
+  margin-bottom: 28px;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  transition: color 0.6s ease;
+}
+
+.card.visible .card-title-ja {
+  color: var(--accent);
+}
+
+.card-divider {
+  width: 48px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.3;
+  margin-bottom: 24px;
+}
+
+.card-desc {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #555;
+  max-width: 380px;
+  font-weight: 300;
+}
+
+/* ── PROGRESS DOTS (left side) ── */
+.progress-nav {
+  position: fixed;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ccc;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.dot.active {
+  background: var(--accent);
+  transform: scale(1.5);
+}
+
+/* ── REVEAL ANIMATIONS ── */
+.card-body > * {
+  opacity: 0;
+  transform: translateY(24px) rotateX(-10deg);
+  transition: opacity 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  perspective: 1000px;
+}
+
+.card.visible .card-body > * {
+  opacity: 1;
+  transform: translateY(0) rotateX(0);
+}
+
+/* Staggered animations with increased delays */
+.card.visible .card-index   { 
+  transition-delay: 0.15s;
+  animation: slideInIndex 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+.card.visible .card-title   { 
+  transition-delay: 0.28s;
+  animation: slideInTitle 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.28s both;
+}
+
+.card.visible .card-title-ja { 
+  transition-delay: 0.4s;
+  animation: slideInSubtitle 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both;
+}
+
+.card.visible .card-divider { 
+  transition-delay: 0.5s;
+  animation: expandDivider 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
+}
+
+.card.visible .card-desc { 
+  transition-delay: 0.65s;
+  animation: slideInDesc 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s both;
+}
+
+/* Individual animations */
+@keyframes slideInIndex {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInTitle {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideInSubtitle {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes expandDivider {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 48px;
+    opacity: 0.3;
+  }
+}
+
+@keyframes slideInDesc {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.card.visible .card-desc    { transition-delay: 0.58s; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  :root { --tab-w: 52px; }
+  .card { flex-direction: column; }
+  .card-img { width: 100%; height: 45%; }
+  .card-body {
+    padding: 32px 28px;
+    padding-right: calc(28px + var(--tab-w) * 3 + 8px);
+  }
+  .tab-item .tab-label-ja { display: none; }
+}
+
+/* ── HOVER & INTERACTIVE EFFECTS ── */
+.card-index:hover::after {
+  width: 60px;
+  background: var(--accent);
+  opacity: 1;
+}
+
+.card-index::after {
+  transition: width 0.4s ease, opacity 0.4s ease;
+}
+
+.dot:hover {
+  background: var(--accent);
+  transform: scale(1.8);
+}
+
+/* Card body hover effects */
+.card.visible:hover .card-img img {
+  transform: scale(1.02);
+}
+
+/* Tab item hover with glow */
+.tab-item:hover {
+  box-shadow: inset -2px 0 12px rgba(0,0,0,0.08);
+}
+
+.tab-item.active:hover {
+  box-shadow: -4px 0 32px rgba(42, 107, 107, 0.25), inset -2px 0 12px rgba(0,0,0,0.05);
+}
+
+/* Smooth scrolling behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Text selection with color */
+::selection {
+  background: var(--accent);
+  color: white;
+}
+
+::-webkit-selection {
+  background: var(--accent);
+  color: white;
+}
+
+/* Add subtle parallax effect on card descriptions */
+.card-desc {
+  transition: transform 0.8s ease, opacity 0.8s ease;
+}
+
+.card.visible .card-desc:hover {
+  transform: translateX(8px);
+}
+
+/* Loading animation for page load */
+@keyframes pageLoadFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+header, .tab-menu, .progress-nav {
+  animation: pageLoadFade 0.8s ease-out;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navigation Header -->
+<header style="position: fixed; top: 0; left: 0; width: 100%; height: 56px; display: flex; align-items: center; padding: 0 40px; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(8px); z-index: 300; border-bottom: 1px solid rgba(0,0,0,0.06);">
+  <div class="logo" style="font-size: 22px; font-weight: 600; letter-spacing: 3px; color: #2a6b6b; margin-right: auto;">
+    <img src="../assets/vyta-logo.svg" alt="VYTA" style="height: 35px; object-fit: contain;">
+  </div>
+  <nav style="display: flex; gap: 40px; align-items: center; margin: 0 auto;">
+    <a href="../index.html" style="text-decoration: none; font-size: 12px; letter-spacing: 2px; color: #333; font-weight: 500; text-transform: uppercase; transition: color 0.3s ease; cursor: pointer;">CONCEPT</a>
+    <a href="../index.html#value" style="text-decoration: none; font-size: 12px; letter-spacing: 2px; color: #333; font-weight: 500; text-transform: uppercase; transition: color 0.3s ease; cursor: pointer;">VALUE</a>
+    <a href="solution.html" style="text-decoration: none; font-size: 12px; letter-spacing: 2px; color: #2a6b6b; font-weight: 700; text-transform: uppercase; transition: color 0.3s ease; cursor: pointer; border-bottom: 2px solid #2a6b6b;">SOLUTION</a>
+    <a href="about.html" style="text-decoration: none; font-size: 12px; letter-spacing: 2px; color: #333; font-weight: 500; text-transform: uppercase; transition: color 0.3s ease; cursor: pointer;">CASE STUDIES</a>
+    <a href="../index.html#flow" style="text-decoration: none; font-size: 12px; letter-spacing: 2px; color: #333; font-weight: 500; text-transform: uppercase; transition: color 0.3s ease; cursor: pointer;">FLOW</a>
+    <a href="about.html" style="text-decoration: none; font-size: 12px; letter-spacing: 2px; color: #333; font-weight: 500; text-transform: uppercase; transition: color 0.3s ease; cursor: pointer;">ABOUT US</a>
+  </nav>
+  <div style="display: flex; gap: 12px; margin-left: auto;">
+    <a href="contact.html" style="text-decoration: none; padding: 10px 24px; background: transparent; border: 2px solid #4a9fb5; color: #4a9fb5; border-radius: 24px; font-size: 12px; font-weight: 600; letter-spacing: 1px; transition: all 0.3s ease; cursor: pointer;">CONTACT</a>
+    <a href="#" style="text-decoration: none; padding: 10px 24px; background: #4a9fb5; color: white; border-radius: 24px; font-size: 12px; font-weight: 600; letter-spacing: 1px; transition: all 0.3s ease; cursor: pointer;">DOWNLOAD</a>
+  </div>
+</header>
+
+<style>
+  body {
+    margin-top: 56px;
+  }
+  
+  /* Navigation menu hover effects */
+  nav a:hover {
+    color: #4a9fb5 !important;
+    transition: color 0.3s ease;
+  }
+  
+  /* Contact button hover */
+  div > a[href="contact.html"]:hover {
+    background: #4a9fb5 !important;
+    color: white !important;
+    border-color: #4a9fb5 !important;
+  }
+  
+  /* Download button hover */
+  div > a[href="#"]:last-child:hover {
+    background: #3a7f95 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(74, 159, 181, 0.3);
+  }
+  
+  /* Logo hover */
+  .logo:hover {
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+  }
+  
+  /* Hero Section Animation */
+  .solution-hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #faf4f0 0%, #f0f4f8 50%, #ede3f5 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .solution-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(250, 244, 240, 0.8) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(237, 227, 245, 0.8) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  
+  .solution-hero::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(74, 159, 181, 0.05) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: floatShape 8s ease-in-out infinite;
+  }
+  
+  @keyframes floatShape {
+    0%, 100% {
+      transform: translateY(0px) translateX(0px);
+    }
+    50% {
+      transform: translateY(30px) translateX(-20px);
+    }
+  }
+  
+  .solution-title {
+    font-size: 200px;
+    font-weight: 900;
+    letter-spacing: 20px;
+    color: rgba(255, 255, 255, 0.15);
+    position: relative;
+    z-index: 2;
+    text-transform: uppercase;
+    line-height: 1;
+    animation: titleSlideIn 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    text-shadow: 0 20px 60px rgba(42, 107, 107, 0.1);
+  }
+  
+  @keyframes titleSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(100px) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  
+  .solution-glow {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(74, 159, 181, 0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    bottom: 10%;
+    left: 10%;
+    animation: glow 4s ease-in-out infinite;
+    z-index: 1;
+  }
+  
+  @keyframes glow {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    50% {
+      transform: scale(1.1);
+      opacity: 0.8;
+    }
+  }
+</style>
+
+<!-- HEADER (Original) -->
+<header style="display: none;">
+  <div class="logo">VYTA</div>
+</header>
+
+<!-- RIGHT TAB NAV -->
+<nav class="tab-menu">
+  <div class="tab-item" data-i="0">
+    <span class="tab-num">3</span>
+    <span class="tab-label-en">Holistic<br>Hospitality</span>
+    <span class="tab-label-ja">ホスピタリティ</span>
+  </div>
+  <div class="tab-item" data-i="1">
+    <span class="tab-num">2</span>
+    <span class="tab-label-en">Community<br>Optimisation</span>
+    <span class="tab-label-ja">コミュニティ最適化</span>
+  </div>
+  <div class="tab-item active" data-i="2">
+    <span class="tab-num">1</span>
+    <span class="tab-label-en">Strategic<br>Site Selection</span>
+    <span class="tab-label-ja">戦略的立地選定</span>
+  </div>
+</nav>
+
+<!-- PROGRESS DOTS -->
+<div class="progress-nav">
+  <div class="dot active" data-i="0"></div>
+  <div class="dot" data-i="1"></div>
+  <div class="dot" data-i="2"></div>
+</div>
+
+<!-- Hero Section with Animated SOLUTION Title -->
+<section class="solution-hero">
+  <div class="solution-glow"></div>
+  <h1 class="solution-title">SOLUTION</h1>
+</section>
+
+<!-- SCROLL AREA -->
+<section class="scroll-wrapper">
+
+  <div class="card card1 visible">
+    <div class="card-img">
+      <img src="../Vyta/実績パース/01ABENOwell-beingTerraceパース、A_20230306.jpg" alt="Strategic Site Selection">
+    </div>
+    <div class="card-body">
+      <div class="card-index">Solution 01</div>
+      <h2 class="card-title">Strategic<br>Site Selection</h2>
+      <p class="card-title-ja">戦略的立地選定</p>
+      <div class="card-divider"></div>
+      <p class="card-desc">We identify optimal locations through rigorous data analysis, balancing accessibility, demand density, and long-term urban development patterns to ensure lasting relevance.</p>
+    </div>
+  </div>
+
+  <div class="card card2">
+    <div class="card-img">
+      <img src="../Vyta/実績パース/OsakaMetroなんばビルクリニックモール内観パース_20221227.jpg" alt="Community-Based Optimisation">
+    </div>
+    <div class="card-body">
+      <div class="card-index">Solution 02</div>
+      <h2 class="card-title">Community‑Based<br>Optimisation</h2>
+      <p class="card-title-ja">コミュニティ最適化</p>
+      <div class="card-divider"></div>
+      <p class="card-desc">Deep local engagement shapes every decision. By integrating community feedback loops into our process, spaces evolve organically with the people they serve.</p>
+    </div>
+  </div>
+
+  <div class="card card3">
+    <div class="card-img">
+      <img src="../Vyta/実績パース/★千里山駅前_パース_20241224福島ムン_05（webページ用）.jpg" alt="Holistic Hospitality">
+    </div>
+    <div class="card-body">
+      <div class="card-index">Solution 03</div>
+      <h2 class="card-title">Holistic<br>Hospitality</h2>
+      <p class="card-title-ja">つつみこむホスピタリティ</p>
+      <div class="card-divider"></div>
+      <p class="card-desc">Enveloping care meets authentic design — creating spaces where guests feel held, not merely accommodated. Every touchpoint is considered for long-term wellbeing.</p>
+    </div>
+  </div>
+
+</section>
+
+<script>
+const cards   = [...document.querySelectorAll('.card')];
+const tabs    = [...document.querySelectorAll('.tab-item')];
+const dots    = [...document.querySelectorAll('.dot')];
+const tabMenu = document.querySelector('.tab-menu');
+const scrollWrapper = document.querySelector('.scroll-wrapper');
+let current  = 0;
+
+/* Tab order is reversed (3,2,1 right to left) — map tab index → card index */
+const tabToCard = [2, 1, 0];
+
+function setActive(cardIndex) {
+  if (cardIndex === current && cards[cardIndex].classList.contains('visible')) return;
+  current = cardIndex;
+
+  cards.forEach((c, i) => {
+    if (i <= cardIndex) c.classList.add('visible');
+    else c.classList.remove('visible');
+  });
+
+  dots.forEach((d, i) => d.classList.toggle('active', i === cardIndex));
+
+  tabs.forEach((t, i) => t.classList.toggle('active', tabToCard[i] === cardIndex));
+  
+  // Show/hide tabs progressively based on card index
+  // Tab index 2 (rightmost) = card 0 (first) → always visible
+  // Tab index 1 (middle) = card 1 (second) → visible from card 1
+  // Tab index 0 (leftmost) = card 2 (third) → visible from card 2
+  tabs.forEach((tab, tabIndex) => {
+    const cardForThisTab = tabToCard[tabIndex];
+    if (cardForThisTab <= cardIndex) {
+      tab.style.opacity = '1';
+      tab.style.pointerEvents = 'auto';
+    } else {
+      tab.style.opacity = '0';
+      tab.style.pointerEvents = 'none';
+    }
+  });
+}
+
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const vh = window.innerHeight;
+  const scrollWrapperStart = scrollWrapper.offsetTop;
+  const relativeScroll = scrollY - scrollWrapperStart;
+  
+  // Show/hide tab menu based on scroll position
+  if (scrollY >= scrollWrapperStart) {
+    tabMenu.style.visibility = 'visible';
+    tabMenu.style.opacity = '1';
+  } else {
+    tabMenu.style.visibility = 'hidden';
+    tabMenu.style.opacity = '0';
+  }
+
+  // Adjust card detection based on relative scroll
+  let idx = 0;
+  if (relativeScroll >= vh * 1.5) idx = 2;
+  else if (relativeScroll >= vh * 0.5) idx = 1;
+
+  setActive(idx);
+});
+
+/* Click tabs */
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => {
+    const ci = tabToCard[i];
+    const vh = window.innerHeight;
+    const scrollWrapperStart = scrollWrapper.offsetTop;
+    const targets = [
+      scrollWrapperStart + vh * 0.1, 
+      scrollWrapperStart + vh * 0.9, 
+      scrollWrapperStart + vh * 1.8
+    ];
+    window.scrollTo({ top: targets[ci], behavior: 'smooth' });
+  });
+});
+
+/* Click dots */
+dots.forEach((dot, i) => {
+  dot.addEventListener('click', () => {
+    const vh = window.innerHeight;
+    const scrollWrapperStart = scrollWrapper.offsetTop;
+    const targets = [
+      scrollWrapperStart + vh * 0.1, 
+      scrollWrapperStart + vh * 0.9, 
+      scrollWrapperStart + vh * 1.8
+    ];
+    window.scrollTo({ top: targets[i], behavior: 'smooth' });
+  });
+});
+
+/* Init */
+setActive(0);
+</script>
+</body>
+</html>
